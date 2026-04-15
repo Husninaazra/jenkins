@@ -172,16 +172,16 @@ public abstract class CopyOnWriteMap<K, V> implements Map<K, V> {
     }
 
     @Override public int hashCode() {
-        return copy().hashCode();
+        return core.hashCode();
     }
 
     @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
     @Override public boolean equals(Object obj) {
-        return copy().equals(obj);
+        return core.equals(obj);
     }
 
     @Override public String toString() {
-        return copy().toString();
+        return core.toString();
     }
 
     /**
@@ -198,6 +198,11 @@ public abstract class CopyOnWriteMap<K, V> implements Map<K, V> {
         @Override
         protected Map<K, V> copy() {
             return new LinkedHashMap<>(core);
+        }
+
+        @Override
+        public synchronized void replaceBy(Map<? extends K, ? extends V> data) {
+            update(new LinkedHashMap<>(data));
         }
 
         public static class ConverterImpl extends MapConverter {
@@ -252,6 +257,13 @@ public abstract class CopyOnWriteMap<K, V> implements Map<K, V> {
         @Override
         public synchronized void clear() {
             update(new TreeMap<>(comparator));
+        }
+
+        @Override
+        public synchronized void replaceBy(Map<? extends K, ? extends V> data) {
+            TreeMap<K, V> m = new TreeMap<>(comparator);
+            m.putAll(data);
+            update(m);
         }
 
         @Override
